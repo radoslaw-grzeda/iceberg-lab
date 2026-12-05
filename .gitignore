@@ -1,3 +1,5 @@
 .env
 logs/
 .vscode/
+config/storage/s3.json
+data/seaweedfs/
