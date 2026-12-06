@@ -24,3 +24,16 @@ services:
       AWS_REGION: us-east-1
     depends_on:
       - seaweedfs
+    
+  trino:
+    image: trinodb/trino:484
+    ports:
+        - "8080:8080"
+    environment:
+      SEAWEEDFS_ACCESS_KEY: ${SEAWEEDFS_ACCESS_KEY}
+      SEAWEEDFS_SECRET_KEY: ${SEAWEEDFS_SECRET_KEY}
+    volumes:
+      - ./config/trino/catalog/iceberg.properties:/etc/trino/catalog/iceberg.properties:ro
+    depends_on:
+      - iceberg-rest
+      - seaweedfs
