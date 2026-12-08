@@ -2,8 +2,10 @@ from requests.sessions import HTTPAdapter
 import requests
 from .config import NbpConfig
 from urllib3.util.retry import Retry
-from .errors import NbpApiDataNotFoundError, NbpApiError
+from .errors import NbpApiDataNotFoundError, NbpApiError, NbpApiValidationError
 import logging
+from pydantic import ValidationError
+from .models import NbpRateResponse
 
 logger = logging.getLogger(__name__)
 
@@ -44,12 +46,14 @@ def extract_nbp_data(config: NbpConfig) -> dict:
         raise NbpApiError(f"Error extracting NBP data: {e}")
     
     if response.status_code == 200:
-        # walidacja przed
-        return response.json()
+        try:
+            data = NbpRateResponse.model_validate(response.json())
+            return data.model_dump()
+        except ValidationError as e:
+            logger.error(f"Validation error: {e}")
+            raise NbpApiValidationError(f"Validation error: {e}")
     if response.status_code == 404:
         logger.error(f"Data not found for {config.table_type}/{config.table_date}/?format={config.table_format}")
         raise NbpApiDataNotFoundError(f"Data not found for {url}")
     
     raise NbpApiError(f"Error extracting NBP data: {response.status_code}")
-
-print(extract_nbp_data(NbpConfig()))

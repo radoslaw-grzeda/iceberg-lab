@@ -1,4 +1,4 @@
-from pydantic import BaseModel, model_validator
+from pydantic import BaseModel, model_validator, RootModel
 import datetime
 
 class NbpRateDetail(BaseModel):
@@ -12,8 +12,11 @@ class NbpRate(BaseModel):
     effectiveDate: str
     rates: list[NbpRateDetail]
 
-@model_validator(mode='before')
-def validate_table(self):
-    if self.table != 'A':
-        raise ValueError('Table must be A')
-    return self
+    @model_validator(mode='after')
+    def validate_table(self):
+        if self.table != 'A':
+            raise ValueError(f'Table must be A, got {self.table}')
+        return self
+
+class NbpRateResponse(RootModel[list[NbpRate]]):
+    pass
