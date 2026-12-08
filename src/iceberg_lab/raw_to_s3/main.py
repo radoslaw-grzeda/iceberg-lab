@@ -1,8 +1,36 @@
-from config import Config
+from iceberg_lab.raw_to_s3.errors import NbpApiDataNotFoundError
+from .config import NbpConfig, S3Config
+from .load_to_s3 import put_object_to_s3
+from .extract import extract_nbp_data
+from .errors import NbpApiDataNotFoundError, NbpApiError, S3ObjectCreationError
+import logging
+import json 
+import sys
 
-config = Config()
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
+)
+logger = logging.getLogger(__name__)
 
-print(config.api_url)
-print(config.table_type)
-print(config.table_date)
-print(config.table_format)
+
+def main() -> None:
+    nbp_config = NbpConfig()
+    s3_config = S3Config()
+
+    try:
+        data = extract_nbp_data(nbp_config)
+        body = json.dumps(data).encode('utf-8')
+        key = put_object_to_s3(body, s3_config)
+    except NbpApiDataNotFoundError as e:
+        logger.error(f'NBP API data not found: {e}')
+        sys.exit(0)
+    except (NbpApiError, S3ObjectCreationError) as e:
+        logger.error(f'Pipeline failed: {e}')
+        sys.exit(1)
+
+    logger.info(f'NBP data extracted and put to S3: {key}')
+
+
+if __name__ == "__main__":
+    main()
