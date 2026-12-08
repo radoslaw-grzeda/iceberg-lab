@@ -4,3 +4,7 @@ logs/
 config/storage/s3.json
 data/seaweedfs/
 config/trino/catalog/iceberg.properties
+.venv/
+__pycache__/
+logs/
+*.log

@@ -1,0 +1,21 @@
+[project]
+name = "iceberg-lab"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "Radosław Grzęda", email = "348798049+radoslaw-grzeda@users.noreply.github.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "pydantic>=2.14.4",
+    "pydantic-settings>=2.16.4",
+    "requests>=2.34.2",
+]
+
+[project.scripts]
+iceberg-lab = "iceberg_lab:main"
+
+[build-system]
+requires = ["uv_build>=0.12.3,<0.13.0"]
+build-backend = "uv_build"
