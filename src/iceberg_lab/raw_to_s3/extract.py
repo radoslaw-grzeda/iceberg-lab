@@ -51,3 +51,5 @@ def extract_nbp_data(config: NbpConfig) -> dict:
         raise NbpApiDataNotFoundError(f"Data not found for {url}")
     
     raise NbpApiError(f"Error extracting NBP data: {response.status_code}")
+
+print(extract_nbp_data(NbpConfig()))
