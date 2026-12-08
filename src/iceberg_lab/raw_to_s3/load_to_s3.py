@@ -1,17 +1,19 @@
 from botocore.exceptions import ClientError
 import boto3
 from .config import S3Config
-from datetime import date
+from datetime import date, datetime
 from .errors import S3BucketCreationError, S3ObjectCreationError
-config = S3Config()
+
 import logging
 
 
 logger = logging.getLogger(__name__)
 
-def _build_s3_client() -> boto3.client:
+def _build_s3_client(config: S3Config) -> boto3.client:
     ''' Build a S3 client for operations on S3.
     
+    Args:
+        config: S3 configuration
     Returns:
         boto3.client: S3 client
     '''
@@ -21,18 +23,17 @@ def _build_s3_client() -> boto3.client:
         endpoint_url=config.endpoint_url,
         aws_access_key_id=config.access_key_id,
         aws_secret_access_key=config.secret_access_key,
-        region_name=config.region_name
+        region_name=config.region_name,
     )
 
 
-def _ensure_bucket_path_and_object_exists(s3_client: boto3.client) -> str:
+def _ensure_bucket_exists(s3_client: boto3.client, config: S3Config) -> None:
     '''Make bucket path for todays data if not exits
     Args:
         s3_client: S3 client
+        config: S3 configuration
     '''
 
-    today = date.today().strftime("%Y-%m-%d")
-    key = f'{config.prefix}/{today}'
     try:
         s3_client.head_bucket(Bucket=config.bucket_name)
     except ClientError as e:
@@ -41,16 +42,23 @@ def _ensure_bucket_path_and_object_exists(s3_client: boto3.client) -> str:
             logger.info(f'Bucket {config.bucket_name} created')
         else:
             raise S3BucketCreationError(f'Error creating bucket {config.bucket_name}: {e}')
-    
-    try:
-        s3_client.head_object(Bucket=config.bucket_name, Key=key)
-    except ClientError as e:
-        if e.response['Error']['Code'] in ('404','403','NoSuchKey'):
-            s3_client.put_object(Bucket=config.bucket_name, Key=key, Body='[]')
-            logger.info(f'Object {key} created')
-        else:
-            raise S3ObjectCreationError(f'Error creating object {key}: {e}')
-    return key
 
-s3_client = _build_s3_client()
-print(s3_client.list_buckets())
+
+def put_object_to_s3(body: bytes, config: S3Config) -> str:
+    '''Put object to S3
+    Args:
+        body: Body of the object
+    Returns:
+        str: Key of the object
+    '''
+    today = date.today().strftime("%Y-%m-%d")
+    timestamp = datetime.now().strftime("%H:%M:%S")
+    key = f'{config.prefix}/{today}/rates_{timestamp}.json'
+    s3_client = _build_s3_client(config)
+    _ensure_bucket_exists(s3_client, config)
+    try:
+        s3_client.put_object(Bucket=config.bucket_name, Key=key, Body=body)
+    except ClientError as e:
+        raise S3ObjectCreationError(f'Error creating object {key}: {e}')
+
+    return key
