@@ -1,12 +1,15 @@
 from datetime import datetime
 from pyiceberg.catalog import load_catalog, Catalog
-from iceberg_lab.common.config import Config
+from pyiceberg.expressions import EqualTo
+
+from iceberg_lab.common.config import S3Config
 from iceberg_lab.sources.nbp.raw_to_iceberg.errors import BuildCatalogError, LoadDataToIcebergError
 import pyarrow as pa
+import logging
 
-config = Config()
+logger = logging.getLogger(__name__)
 
-def _build_catalog(config: Config) -> Catalog:
+def build_catalog(config: S3Config) -> Catalog:
     ''' Build rest catalog for Iceberg.
 
     Args:
@@ -20,13 +23,13 @@ def _build_catalog(config: Config) -> Catalog:
         return load_catalog(
             "lab",
             type="rest",
-            uri="http://localhost:8081",
+            uri="http://localhost:8181",
             **{
-                "s3.endpoint": config.s3.endpoint_url,
-                "s3.access-key-id": config.s3.access_key_id,
-                "s3.secret-access-key": config.s3.secret_access_key,
+                "s3.endpoint": config.endpoint_url,
+                "s3.access-key-id": config.access_key_id,
+                "s3.secret-access-key": config.secret_access_key,
                 "s3.path-style-access": "true",
-                "s3.region": config.s3.region_name
+                "s3.region": config.region_name
             },
         )
     except Exception as e:
@@ -52,7 +55,9 @@ def load_data_to_iceberg(catalog: Catalog, table_name: str, data: pa.Table, effe
         table = catalog.load_table(table_name)
         table.overwrite(
             data,
+            # pyrefly: ignore[unexpected-positional-argument]
             overwrite_filter=EqualTo('date', effective_date.isoformat())
         )
+        logger.info(f"Data loaded to Iceberg: {table_name}")
     except Exception as e:
         raise LoadDataToIcebergError(f"Error loading data to Iceberg: {e}") from e
