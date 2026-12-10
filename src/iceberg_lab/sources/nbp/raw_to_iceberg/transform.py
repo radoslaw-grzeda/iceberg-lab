@@ -31,8 +31,9 @@ def transform(raw_data: dict, source_file: str) -> pa.Table:
 
     Args:
         raw_data: Raw data from S3 bucket
+        source_file: Source file name
     Returns:
-        list: List of ExchangeRates
+        pa.Table: Table of ExchangeRates
     '''
     
     exchange_rates: list[NBPExchangeRates] = []
