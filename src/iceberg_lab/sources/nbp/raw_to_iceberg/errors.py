@@ -9,3 +9,11 @@ class NoDataFoundInS3Error(Exception):
 class TransformRawDataError(Exception):
     ''' Error transforming raw data '''
     pass
+
+class BuildCatalogError(Exception):
+    ''' Error building catalog '''
+    pass
+
+class LoadDataToIcebergError(Exception):
+    ''' Error loading data to Iceberg '''
+    pass
