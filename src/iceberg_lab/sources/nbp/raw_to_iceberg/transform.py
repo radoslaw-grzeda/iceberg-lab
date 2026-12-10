@@ -3,6 +3,9 @@ import json
 import datetime
 import pyarrow as pa
 from iceberg_lab.sources.nbp.raw_to_iceberg.errors import TransformRawDataError
+import logging
+
+logger = logging.getLogger(__name__)
 
 ARROW_SCHEMA = pa.schema([
     ("date", pa.date32()),
@@ -13,6 +16,7 @@ ARROW_SCHEMA = pa.schema([
     ('source_file', pa.string()),
     ('ingested_at', pa.timestamp('us', tz='UTC')),
 ])
+
 
 def _example_data_for_tests(path: str) -> dict:
     ''' Seed data from file.
@@ -54,4 +58,5 @@ def transform(raw_data: dict, source_file: str) -> pa.Table:
                 ).model_dump())
     except Exception as e:
         raise TransformRawDataError(f"Error transforming raw data: {e}")
+    logger.info(f'Transformed raw data to {len(exchange_rates)} exchange rates')
     return pa.Table.from_pylist(exchange_rates, schema=ARROW_SCHEMA)

@@ -24,6 +24,7 @@ def extract_from_s3(s3_config: S3Config, date_when : datetime.date = datetime.da
     try:
         object = s3_client.get_object(Bucket=s3_config.bucket_name, Key=file_name)
         raw_data = json.loads(object.get('Body').read())
-        return raw_data
+        logger.info(f'Downloaded raw data from S3 bucket {s3_config.bucket_name} with prefix {s3_config.prefix} for date {date_when}')
+        return file_name, raw_data, date_when
     except Exception as e:
         raise DownloadRawDataFromS3Error(f'Error downloading raw data from S3 bucket {s3_config.bucket_name} with prefix {s3_config.prefix} for date {date_when}') from e
