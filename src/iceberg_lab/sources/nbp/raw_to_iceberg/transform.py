@@ -34,6 +34,8 @@ def transform(raw_data: dict, source_file: str) -> pa.Table:
         source_file: Source file name
     Returns:
         pa.Table: Table of ExchangeRates
+    Throws:
+        TransformRawDataError: If error transforming raw data
     '''
     
     exchange_rates: list[NBPExchangeRates] = []
