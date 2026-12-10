@@ -1,0 +1,58 @@
+from datetime import datetime
+from pyiceberg.catalog import load_catalog, Catalog
+from iceberg_lab.common.config import Config
+from iceberg_lab.sources.nbp.raw_to_iceberg.errors import BuildCatalogError, LoadDataToIcebergError
+import pyarrow as pa
+
+config = Config()
+
+def _build_catalog(config: Config) -> Catalog:
+    ''' Build rest catalog for Iceberg.
+
+    Args:
+        config: Config
+    Returns:
+        Iceberg Catalog
+    Throws:
+        BuildCatalogError: If error building catalog
+    '''
+    try:
+        return load_catalog(
+            "lab",
+            type="rest",
+            uri="http://localhost:8081",
+            **{
+                "s3.endpoint": config.s3.endpoint_url,
+                "s3.access-key-id": config.s3.access_key_id,
+                "s3.secret-access-key": config.s3.secret_access_key,
+                "s3.path-style-access": "true",
+                "s3.region": config.s3.region_name
+            },
+        )
+    except Exception as e:
+        raise BuildCatalogError(f"Error building catalog: {e}")
+
+def load_data_to_iceberg(catalog: Catalog, table_name: str, data: pa.Table, effective_date: datetime.date) -> None:
+    ''' Method responsible for loading data to Iceberg.
+
+    Args:
+        catalog: Catalog
+        table_name: Table name
+        data: pyarrow.Table to load
+    Returns:
+        None
+    Throws:
+        LoadDataToIcebergError: If error loading data to Iceberg
+    '''
+
+    if not catalog.table_exists(table_name):
+        catalog.create_table(table_name, data.schema)
+    
+    try:
+        table = catalog.load_table(table_name)
+        table.overwrite(
+            data,
+            overwrite_filter=EqualTo('date', effective_date.isoformat())
+        )
+    except Exception as e:
+        raise LoadDataToIcebergError(f"Error loading data to Iceberg: {e}") from e
