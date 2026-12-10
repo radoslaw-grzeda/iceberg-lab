@@ -5,3 +5,7 @@ class DownloadRawDataFromS3Error(Exception):
 class NoDataFoundInS3Error(Exception):
     ''' Error no data found in S3 '''
     pass
+
+class TransformRawDataError(Exception):
+    ''' Error transforming raw data '''
+    pass
