@@ -1,5 +1,6 @@
-from iceberg_lab.raw_to_s3.errors import NbpApiDataNotFoundError
-from .config import NbpConfig, S3Config
+from iceberg_lab.sources.nbp.api_to_raw.errors import NbpApiDataNotFoundError
+from iceberg_lab.sources.nbp.api_to_raw.config import NbpConfig
+from iceberg_lab.common.config import S3Config
 from .load_to_s3 import put_object_to_s3
 from .extract import extract_nbp_data
 from .errors import NbpApiDataNotFoundError, NbpApiError, S3ObjectCreationError

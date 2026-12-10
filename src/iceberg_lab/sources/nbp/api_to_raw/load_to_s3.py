@@ -1,9 +1,9 @@
 from botocore.exceptions import ClientError
 import boto3
-from .config import S3Config
 from datetime import date, datetime
-from .errors import S3BucketCreationError, S3ObjectCreationError
-
+from iceberg_lab.sources.nbp.api_to_raw.errors import S3BucketCreationError, S3ObjectCreationError
+from iceberg_lab.common.config import S3Config
+from iceberg_lab.common.config import S3Config
 import logging
 
 
