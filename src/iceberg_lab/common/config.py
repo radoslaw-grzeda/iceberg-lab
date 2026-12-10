@@ -13,3 +13,4 @@ class S3Config(BaseSettings):
     region_name: str
     bucket_name: str
     prefix: str
+    iceberg_table_name: str
