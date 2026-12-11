@@ -13,6 +13,8 @@ tested them, looked how the Iceberg works, how and what kind of the data they ne
 - Extract the data from the NbpRates API
 - Checks that the data format is correct
 - load it into the S3 bucket in raw folder for specific date (If we have 2 files for the same date, we create both of files because the timestamp is different and we want to measure all the operations)
+![alt text](images/nbp_rates_api_extract.png)
+![alt text](images/raw_data_in_s3.png)
 
 ### Part 2: Iceberg table
 - Define the table schema and the data types
@@ -20,3 +22,5 @@ tested them, looked how the Iceberg works, how and what kind of the data they ne
 - Extract the last file for the specific date from the S3 raw bucket
 - Transform the data with the defined schema and types, validate it
 - Overwrite the data in the S3 bucket in Iceberg folder, overwrite the data with the same operation date.
+![alt text](images/nbp_rates_iceberg_table_1.png)
+![alt text](images/nbp_rates_iceberg_table_2.png)
