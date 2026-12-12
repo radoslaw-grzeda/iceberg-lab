@@ -47,6 +47,8 @@ def load_data_to_iceberg(catalog: Catalog, table_name: str, data: pa.Table, effe
     Throws:
         LoadDataToIcebergError: If error loading data to Iceberg
     '''
+    namespace = table_name.split('.')[0]
+    catalog.create_namespace_if_not_exists(namespace)
 
     if not catalog.table_exists(table_name):
         catalog.create_table(table_name, data.schema)

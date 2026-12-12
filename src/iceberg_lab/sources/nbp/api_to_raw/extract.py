@@ -53,7 +53,7 @@ def extract_nbp_data(config: NbpConfig) -> dict:
             logger.error(f"Validation error: {e}")
             raise NbpApiValidationError(f"Validation error: {e}")
     if response.status_code == 404:
-        logger.error(f"Data not found for {config.table_type}/{config.table_date}/?format={config.table_format}")
+        logger.warning(f"Data not found for {config.table_type}/{config.table_date}/?format={config.table_format}")
         raise NbpApiDataNotFoundError(f"Data not found for {url}")
     
     raise NbpApiError(f"Error extracting NBP data: {response.status_code}")

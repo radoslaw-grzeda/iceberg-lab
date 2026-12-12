@@ -24,7 +24,7 @@ def main() -> None:
         body = json.dumps(data).encode('utf-8')
         key = put_object_to_s3(body, s3_config)
     except NbpApiDataNotFoundError as e:
-        logger.error(f'NBP API data not found: {e}')
+        logger.warning(f'NBP API data not found: {e}')
         sys.exit(0)
     except (NbpApiError, S3ObjectCreationError) as e:
         logger.error(f'Pipeline failed: {e}')
