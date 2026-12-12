@@ -23,7 +23,7 @@ def build_catalog(config: S3Config) -> Catalog:
         return load_catalog(
             "lab",
             type="rest",
-            uri="http://localhost:8181",
+            uri=config.iceberg_rest_endpoint_url,
             **{
                 "s3.endpoint": config.endpoint_url,
                 "s3.access-key-id": config.access_key_id,
@@ -47,6 +47,8 @@ def load_data_to_iceberg(catalog: Catalog, table_name: str, data: pa.Table, effe
     Throws:
         LoadDataToIcebergError: If error loading data to Iceberg
     '''
+    namespace = table_name.split('.')[0]
+    catalog.create_namespace_if_not_exists(namespace)
 
     if not catalog.table_exists(table_name):
         catalog.create_table(table_name, data.schema)

@@ -14,3 +14,4 @@ class S3Config(BaseSettings):
     bucket_name: str
     prefix: str
     iceberg_table_name: str
+    iceberg_rest_endpoint_url: str
