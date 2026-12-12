@@ -23,7 +23,7 @@ def build_catalog(config: S3Config) -> Catalog:
         return load_catalog(
             "lab",
             type="rest",
-            uri="http://localhost:8181",
+            uri=config.iceberg_rest_endpoint_url,
             **{
                 "s3.endpoint": config.endpoint_url,
                 "s3.access-key-id": config.access_key_id,

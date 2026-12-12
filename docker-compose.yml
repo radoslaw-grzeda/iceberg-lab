@@ -1,7 +1,7 @@
 services:
   seaweedfs:
     image: chrislusf/seaweedfs:4.55 
-    command: "server -dir=/data -s3 -s3.port=8333 -s3.config=/etc/seaweedfs/s3.json"
+    command: "server -dir=/data -ip.bind=0.0.0.0 -s3 -s3.port=8333 -s3.config=/etc/seaweedfs/s3.json"
     ports:
       - "8333:8333" # S3 API
       - "9333:9333" # Master UI
@@ -9,6 +9,10 @@ services:
     volumes:
       - ./data/seaweedfs:/data
       - ./config/storage/s3.json:/etc/seaweedfs/s3.json:ro
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:9333/cluster/status"]
+      interval: 5s
+      retries: 10
 
   iceberg-rest:
     image: apache/iceberg-rest-fixture:latest
@@ -41,6 +45,9 @@ services:
   ingest:
     build: .
     command: ["iceberg_lab.sources.nbp.api_to_raw.main"] 
+    image: iceberg-lab:dev
+    environment:
+      S3_ENDPOINT_URL: http://seaweedfs:8333
     env_file: .env
     depends_on: 
       seaweedfs:
@@ -49,7 +56,11 @@ services:
   load:
     build: .
     command: ["iceberg_lab.sources.nbp.raw_to_iceberg.main"] 
+    image: iceberg-lab:dev
     env_file: .env
+    environment:
+      S3_ENDPOINT_URL: http://seaweedfs:8333
+      S3_ICEBERG_REST_ENDPOINT_URL: http://iceberg-rest:8181
     depends_on: 
       seaweedfs:
         condition: service_healthy
