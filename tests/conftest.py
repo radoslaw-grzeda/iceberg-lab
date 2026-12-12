@@ -44,6 +44,7 @@ def s3_config() -> S3Config:
         bucket_name="raw",
         prefix="nbp-rates",
         iceberg_table_name="nbp.exchange_rates",
+        iceberg_rest_endpoint_url="http://localhost:8181",
     )
 
 
