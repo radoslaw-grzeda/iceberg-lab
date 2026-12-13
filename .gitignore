@@ -8,3 +8,4 @@ config/trino/catalog/iceberg.properties
 __pycache__/
 logs/
 *.log
+data/airflow
