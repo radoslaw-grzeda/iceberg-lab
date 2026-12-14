@@ -30,8 +30,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-
-
-FAILED test_load_to_s3.py::test_put_object_to_s3_writes_json_under_date_prefix
-FAILED test_load_to_s3.py::test_put_object_to_s3_creates_bucket_when_missing
-TypeError: put_object_to_s3() missing 1 required positional argument: 'date_when'
