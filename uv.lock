@@ -656,15 +656,15 @@ wheels = [
 
 [[package]]
 name = "cron-descriptor"
-version = "2.3.15"
+version = "2.3.16"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "babel" },
     { name = "typing-extensions" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/2b/25/7b0fe6b02536472c9406c111d6e5ec0f5ea878efd17542790f9092ada745/cron_descriptor-2.3.15.tar.gz", hash = "sha256:1df22b76973f3e7d31b88e08cb8cdc330d14ab2dbede2a2aa59cbfbc95306424", size = 72338, upload-time = "2026-12-12T17:36:08.394Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/0d/cb/3206933299f87e87e1a95da0ada2fa2d0ca8d37f3d476d1b0971b0dc6e24/cron_descriptor-2.3.16.tar.gz", hash = "sha256:5fe4bef1c3726a0151477a79844ab1681ea823894cfb6c440a6ace2130317ee1", size = 72699, upload-time = "2026-12-14T11:41:02.269Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/6e/87/b2a24f4dc3d1930b3ddb9f09a0cfd0597a09faeffd8d90dee1b6e51f66d1/cron_descriptor-2.3.15-py3-none-any.whl", hash = "sha256:8b7c22f34f951039084bc95dfa62f7db6ee5ce51c557f76464dcfcd13c255512", size = 83839, upload-time = "2026-12-12T17:36:07.264Z" },
+    { url = "https://files.pythonhosted.org/packages/30/35/14557dd5b2279edf9dcd89d600ed1b8f8d215edb416777dc5da276dbb88f/cron_descriptor-2.3.16-py3-none-any.whl", hash = "sha256:9fbeb7b93c03aa0ef0e5f6816186f4a204aaaf8db8d4f6622948343afcd81450", size = 84011, upload-time = "2026-12-14T11:41:01.193Z" },
 ]
 
 [[package]]
@@ -1166,7 +1166,6 @@ name = "iceberg-lab"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
-    { name = "apache-airflow" },
     { name = "boto3" },
     { name = "pyarrow" },
     { name = "pydantic" },
@@ -1177,13 +1176,13 @@ dependencies = [
 
 [package.dev-dependencies]
 dev = [
+    { name = "apache-airflow" },
     { name = "moto" },
     { name = "pytest" },
 ]
 
 [package.metadata]
 requires-dist = [
-    { name = "apache-airflow", specifier = ">=3.4.1" },
     { name = "boto3", specifier = ">=1.44.20" },
     { name = "pyarrow", specifier = ">=26.0.1" },
     { name = "pydantic", specifier = ">=2.14.4" },
@@ -1194,6 +1193,7 @@ requires-dist = [
 
 [package.metadata.requires-dev]
 dev = [
+    { name = "apache-airflow", specifier = "==3.4.1" },
     { name = "moto", specifier = ">=5.2.7" },
     { name = "pytest", specifier = ">=9.2.0" },
 ]

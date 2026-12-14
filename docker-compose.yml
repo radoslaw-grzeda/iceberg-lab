@@ -1,17 +1,21 @@
 x-airflow-common: &airflow-common
-  build: ./orchestration/airflow
+  build:
+    context: .                                    
+    dockerfile: orchestration/airflow/Dockerfile
   image: iceberg-lab-airflow:dev
-  environment: &airflow-env
+  env_file: .env                                  
+  environment:
     AIRFLOW__CORE__EXECUTOR: LocalExecutor
     AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@airflow-db/airflow
     AIRFLOW__CORE__LOAD_EXAMPLES: "false"
     AIRFLOW__CORE__EXECUTION_API_SERVER_URL: http://airflow-apiserver:8080/execution/
-    AIRFLOW__API_AUTH__JWT_SECRET: zmien-mnie-na-losowy-ciag
-    AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_ALL_ADMINS: "true"   # lab: bez logowania
+    AIRFLOW__API_AUTH__JWT_SECRET: ${AIRFLOW_API_AUTH_JWT_SECRET}
+    AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_ALL_ADMINS: "true"
+    S3_ENDPOINT_URL: http://seaweedfs:8333
+    S3_ICEBERG_REST_ENDPOINT_URL: http://iceberg-rest:8181
   volumes:
     - ./orchestration/airflow/dags:/opt/airflow/dags
     - ./data/airflow/logs:/opt/airflow/logs
-    - /var/run/docker.sock:/var/run/docker.sock
   depends_on:
     airflow-db:
       condition: service_healthy
