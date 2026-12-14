@@ -26,16 +26,15 @@ def _ensure_bucket_exists(s3_client: boto3.client, config: S3Config) -> None:
             raise S3BucketCreationError(f'Error creating bucket {config.bucket_name}: {e}')
 
 
-def put_object_to_s3(body: bytes, config: S3Config) -> str:
+def put_object_to_s3(body: bytes, config: S3Config, date_when: date) -> str:
     '''Put object to S3
     Args:
         body: Body of the object
     Returns:
         str: Key of the object
     '''
-    today = date.today().strftime("%Y-%m-%d")
     timestamp = datetime.now().strftime("%H:%M:%S")
-    key = f'{config.prefix}/{today}/rates_{timestamp}.json'
+    key = f'{config.prefix}/{date_when.isoformat()}/rates_{timestamp}.json'
     s3_client = build_s3_client(config)
     _ensure_bucket_exists(s3_client, config)
     try:

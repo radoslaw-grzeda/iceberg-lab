@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, date
 from airflow.sdk import dag, task
 import pendulum
 import logging
@@ -32,16 +32,17 @@ logger = logging.getLogger(__name__)
     }
 )
 def nbp_exchange_rates_dag():
-    s3_config = S3Config()
-    nbp_config = NbpConfig()
-    catalog = build_catalog(s3_config)
+    
 
     @task(task_id="extract_and_load_raw_data")
-    def extract_and_load_raw_data():
+    def extract_and_load_raw_data(ds: str | None = None):
         try:
+            s3_config = S3Config()
+            nbp_config = NbpConfig(table_date=ds)
+
             data = extract_nbp_data(nbp_config)
             body = json.dumps(data).encode('utf-8')
-            key: str = put_object_to_s3(body, s3_config)
+            key: str = put_object_to_s3(body, s3_config, nbp_config.resolved_date)
             logger.info(f'NBP data extracted and put to S3: {key}')
             return key
         except NbpApiDataNotFoundError as e:
@@ -52,9 +53,13 @@ def nbp_exchange_rates_dag():
             raise S3ObjectCreationError(f'Pipeline failed: {e}')
     
     @task(task_id="transform_and_create_iceberg_table")
-    def transform_and_create_iceberg_table():
+    def transform_and_create_iceberg_table(ds: str | None = None):
         try:
-            file_name, raw_data, date_when = extract_from_s3(s3_config)
+            s3_config = S3Config()
+            nbp_config = NbpConfig(table_date=ds)
+            catalog = build_catalog(s3_config)
+
+            file_name, raw_data, date_when = extract_from_s3(s3_config, nbp_config.resolved_date)
             transformed_data = transform(raw_data, file_name)
             load_data_to_iceberg(catalog, s3_config.iceberg_table_name, transformed_data, date_when)
         except NoDataFoundInS3Error as e: 
