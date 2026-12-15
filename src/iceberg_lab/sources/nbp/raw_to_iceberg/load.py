@@ -1,7 +1,7 @@
 from datetime import datetime
 from pyiceberg.catalog import load_catalog, Catalog
 from pyiceberg.expressions import EqualTo
-
+from datetime import date
 from iceberg_lab.common.config import S3Config
 from iceberg_lab.sources.nbp.raw_to_iceberg.errors import BuildCatalogError, LoadDataToIcebergError
 import pyarrow as pa
@@ -35,7 +35,7 @@ def build_catalog(config: S3Config) -> Catalog:
     except Exception as e:
         raise BuildCatalogError(f"Error building catalog: {e}")
 
-def load_data_to_iceberg(catalog: Catalog, table_name: str, data: pa.Table, effective_date: datetime.date) -> None:
+def load_data_to_iceberg(catalog: Catalog, table_name: str, data: pa.Table, effective_date: date) -> None:
     ''' Method responsible for loading data to Iceberg.
 
     Args:
