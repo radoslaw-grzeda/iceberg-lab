@@ -2,7 +2,7 @@ import json
 from datetime import date
 
 from iceberg_lab.common.client import build_s3_client
-from iceberg_lab.sources.nbp.api_to_raw.load_to_s3 import put_object_to_s3
+from iceberg_lab.sources.nbp.api_to_raw.load import put_object_to_s3
 
 
 def test_put_object_to_s3_writes_json_under_date_prefix(s3_bucket, s3_config, sample_nbp_rates):

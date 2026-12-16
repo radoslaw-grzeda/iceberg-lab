@@ -1,13 +1,12 @@
 from iceberg_lab.sources.nbp.api_to_raw.errors import NbpApiDataNotFoundError
 from iceberg_lab.sources.nbp.api_to_raw.config import NbpConfig
 from iceberg_lab.common.config import S3Config
-from .load_to_s3 import put_object_to_s3
+from .load import put_object_to_s3
 from .extract import extract_nbp_data
 from .errors import NbpApiDataNotFoundError, NbpApiError, S3ObjectCreationError
 import logging
 import json 
 import sys
-from datetime import date
 
 logging.basicConfig(
     level=logging.INFO,
@@ -22,9 +21,9 @@ def main() -> None:
 
     try:
         data = extract_nbp_data(nbp_config)
-        date_date = nbp_config.resolved_date
+        data_date = nbp_config.resolved_date
         body = json.dumps(data).encode('utf-8')
-        key = put_object_to_s3(body, s3_config, date_date)
+        key = put_object_to_s3(body, s3_config, data_date)
     except NbpApiDataNotFoundError as e:
         logger.warning(f'NBP API data not found: {e}')
         sys.exit(0)

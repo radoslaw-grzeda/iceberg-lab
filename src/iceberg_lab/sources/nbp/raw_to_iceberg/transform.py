@@ -30,7 +30,7 @@ def _example_data_for_tests(path: str) -> dict:
         return file
 
 
-def transform(raw_data: dict, source_file: str) -> pa.Table:
+def transform(raw_data: list[dict], source_file: str) -> pa.Table:
     ''' Transform raw data to list of ExchangeRates.
 
     Args:
@@ -42,7 +42,7 @@ def transform(raw_data: dict, source_file: str) -> pa.Table:
         TransformRawDataError: If error transforming raw data
     '''
     
-    exchange_rates: list[NBPExchangeRates] = []
+    exchange_rates: list[dict] = []
     ingested_at = datetime.datetime.now(datetime.timezone.utc)
     try:
         for item in raw_data:
@@ -57,6 +57,6 @@ def transform(raw_data: dict, source_file: str) -> pa.Table:
                     ingested_at=ingested_at
                 ).model_dump())
     except Exception as e:
-        raise TransformRawDataError(f"Error transforming raw data: {e}")
+        raise TransformRawDataError(f"Error transforming raw data: {e}") from e
     logger.info(f'Transformed raw data to {len(exchange_rates)} exchange rates')
     return pa.Table.from_pylist(exchange_rates, schema=ARROW_SCHEMA)

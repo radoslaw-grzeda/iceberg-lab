@@ -7,7 +7,7 @@ import logging
 
 logger = logging.getLogger(__name__)
 
-def extract_from_s3(s3_config: S3Config, date_when : date) -> dict:
+def extract_from_s3(s3_config: S3Config, date_when : date) -> tuple[str, dict, date]:
     ''' Extract raw data from S3 bucket.
     Args:
         s3_config: S3 configuration
