@@ -1,4 +1,3 @@
-from datetime import datetime
 from pyiceberg.catalog import load_catalog, Catalog
 from pyiceberg.expressions import EqualTo
 from datetime import date

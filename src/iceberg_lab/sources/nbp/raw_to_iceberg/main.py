@@ -13,20 +13,19 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 
-config = S3Config()
-nbp_config = NbpConfig()
-catalog = build_catalog(config)
 
 def main() -> None:
-    ''' Main function '''
-    try:
-        file_name, raw_data, date_date = extract_from_s3(config, nbp_config.resolved_date)
-        transformed_data = transform(raw_data, file_name)
-        load_data_to_iceberg(catalog, config.iceberg_table_name, transformed_data, date_date)
-    except Exception as e:
-        logger.error(f"Error: {e}")
-        raise e
+    config = S3Config()
+    nbp_config = NbpConfig()
 
+    try:
+        catalog = build_catalog(config)
+        file_name, raw_data, data_date = extract_from_s3(config, nbp_config.resolved_date)
+        transformed_data = transform(raw_data, file_name)
+        load_data_to_iceberg(catalog, config.iceberg_table_name, transformed_data, data_date)
+    except Exception as e:
+        logger.exception(f"Pipeline failed: {e}")
+        raise
 
 if __name__ == "__main__":
     main()
