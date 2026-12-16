@@ -6,7 +6,7 @@ import json
 from iceberg_lab.common.config import S3Config
 from iceberg_lab.sources.nbp.api_to_raw.errors import  NbpApiDataNotFoundError, NbpApiError, S3ObjectCreationError
 from iceberg_lab.sources.nbp.raw_to_iceberg.errors import NoDataFoundInS3Error, LoadDataToIcebergError
-from iceberg_lab.sources.nbp.api_to_raw.load_to_s3 import put_object_to_s3
+from iceberg_lab.sources.nbp.api_to_raw.load import put_object_to_s3
 from iceberg_lab.sources.nbp.api_to_raw.extract import extract_nbp_data
 from iceberg_lab.sources.nbp.raw_to_iceberg.extract import extract_from_s3
 from iceberg_lab.sources.nbp.raw_to_iceberg.transform import transform
@@ -51,6 +51,7 @@ def nbp_exchange_rates_dag():
         except (NbpApiError, S3ObjectCreationError) as e:
             logger.error(f'Pipeline failed: {e}')
             raise S3ObjectCreationError(f'Pipeline failed: {e}')
+    
     
     @task(task_id="transform_and_create_iceberg_table")
     def transform_and_create_iceberg_table(ds: str | None = None):
