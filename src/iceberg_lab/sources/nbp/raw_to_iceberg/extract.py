@@ -7,13 +7,16 @@ import logging
 
 logger = logging.getLogger(__name__)
 
-def extract_from_s3(s3_config: S3Config, date_when : date) -> tuple[str, dict, date]:
+def extract_from_s3(s3_config: S3Config, date_when : date) -> tuple[str, list[dict], date]:
     ''' Extract raw data from S3 bucket.
     Args:
         s3_config: S3 configuration
         date_when: Date when the data was downloaded. Default is today.
     Returns:
-        dict: Dictionary of raw data
+        tuple[str, list[dict], date]: Tuple containing the file name, raw data, and date
+    Throws:
+        NoDataFoundInS3Error: If no data is found in the S3 bucket
+        DownloadRawDataFromS3Error: If error downloading raw data from the S3 bucket
     '''
     s3_client = build_s3_client(s3_config)
 
